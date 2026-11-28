@@ -25,6 +25,29 @@ python -m rag.ingest
 
 # 2. Build the vector index (chunk size in words)
 python -m scripts.build_index --size 400 --overlap 50
+
+# 3. Run the API (docs at http://127.0.0.1:8000/docs)
+uvicorn app.main:app --reload
+```
+
+### Example
+```bash
+curl -s -X POST http://127.0.0.1:8000/ask \
+  -H "Content-Type: application/json" \
+  -d '{"question": "How do I add an SSH key to my GitHub account?"}'
+```
+
+## How "evidence-aware" works
+| Check | When it declines | Reason code |
+|---|---|---|
+| 1. Retrieval score | Best passage's cosine similarity < `MIN_SCORE` (LLM is never called) | `low_retrieval_score` |
+| 2. LLM judgement | Model replies `NOT_ENOUGH_INFO` because passages don't contain the answer | `insufficient_evidence` |
+| 3. Citation check | Answer doesn't cite any retrieved passage `[n]` | `no_valid_citations` |
+
+## Tests
+```bash
+pytest          # uses a fake LLM + stub retriever: no API key or network needed
+ruff check .
 ```
 
 ## Project structure
