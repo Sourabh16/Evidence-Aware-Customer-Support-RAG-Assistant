@@ -10,7 +10,9 @@ __pycache__/
 
 # Large / regenerable data
 data/raw/
-index/
+# only the deployed index is committed (used by CI tests and the Docker image)
+index/*
+!index/chunk_150/
 
 # OS / editor
 .DS_Store

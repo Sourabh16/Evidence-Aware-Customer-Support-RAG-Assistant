@@ -88,6 +88,19 @@ python -m eval.run_eval      # calls Groq; resumable if the free-tier limit stop
 python -m eval.report        # no API calls; add --threshold 0.6 to simulate other values
 ```
 
+## Docker
+```bash
+docker build -t rag-assistant .
+docker run -p 8000:8000 --env-file .env rag-assistant   # the key is passed at runtime, never baked into the image
+```
+The image contains the embedding model and the prebuilt 150-word index (`index/chunk_150/`, committed to the repo),
+so it starts in a few seconds and needs internet only for the Groq calls.
+
+## CI/CD
+- **Every pull request** ([ci.yml](.github/workflows/ci.yml)): ruff, then pytest. The tests cover unit, API
+  (with a fake LLM) and retrieval regression on the real index: top-5 hit rate must stay at least 90%.
+  Then the Docker image is built and smoke-tested. No secrets are needed.
+
 ## Tests
 ```bash
 pytest          # uses a fake LLM + stub retriever: no API key or network needed

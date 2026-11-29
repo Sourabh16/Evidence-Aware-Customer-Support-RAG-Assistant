@@ -1,0 +1,19 @@
+# Keep the build context small and never send secrets to the Docker daemon
+.env
+.env.*
+.git/
+.github/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+data/
+eval/
+tests/
+scripts/
+index/*
+!index/chunk_150/
+.DS_Store
+.vscode/
+.idea/
