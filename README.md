@@ -60,11 +60,8 @@ which checks every answer against only the passages it cites.
 | Citation support rate (answered Qs) | **87.8%** | 83.3% |
 | Answer rate on answerable Qs | 93.2% | 95.5% |
 | Decline rate on unanswerable Qs | 100% | 100% |
-| LLM calls saved by retrieval gate | 20.3% | 19.0%* |
-| Latency p50 / p95 (ms) | **730 / 1,231** | 824 / 1,469* |
-
-\* The 400-word run has 58 of 64 questions so far; the last 6 unanswerable ones are waiting on Groq's daily free-tier limit.
-All 44 answerable questions are done, so the retrieval, citation and answer-rate figures are final.
+| LLM calls saved by retrieval gate | 20.3% | 21.9% |
+| Latency p50 / p95 (ms) | **730 / 1,231** | 823 / 1,414 |
 
 **Choice: 150-word chunks and `MIN_SCORE` = 0.70** (the defaults in `rag/config.py`).
 - Retrieval is the same at both sizes. Smaller chunks give the model less unrelated text, so more answers

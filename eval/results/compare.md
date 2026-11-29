@@ -4,8 +4,6 @@
 - Generator: `openai/gpt-oss-120b` · Judge: `qwen/qwen3.8-27b` · Embeddings: `BAAI/bge-small-en-v1.5`
 - Retrieval threshold (MIN_SCORE): **0.70** · top-k: 5
 
-> ⚠️ Incomplete run — results per chunk size: {150: 64, 400: 58}. Re-run `python -m eval.run_eval`.
-
 | Metric | 150 words | 400 words |
 |---|---|---|
 | Top-5 retrieval hit rate | 93.2% | 93.2% |
@@ -14,11 +12,11 @@
 | Citation support rate (answered) | 87.8% | 83.3% |
 | Answer rate on answerable Qs | 93.2% | 95.5% |
 | Decline rate on unanswerable Qs | 100.0% | 100.0% |
-| LLM calls saved by retrieval gate | 20.3% | 19.0% |
-| Latency p50 (ms) | 730 | 824 |
-| Latency p95 (ms) | 1,231 | 1,469 |
-| Mean retrieval time (ms) | 26 | 26 |
-| Mean generation time (ms) | 814 | 958 |
+| LLM calls saved by retrieval gate | 20.3% | 21.9% |
+| Latency p50 (ms) | 730 | 823 |
+| Latency p95 (ms) | 1,231 | 1,414 |
+| Mean retrieval time (ms) | 26 | 29 |
+| Mean generation time (ms) | 814 | 952 |
 
 ## Threshold sweep
 Answer rate on answerable Qs / decline rate on unanswerable Qs / share of all Qs stopped before the LLM call, for different MIN_SCORE values (simulated from the same run).
@@ -26,12 +24,12 @@ Answer rate on answerable Qs / decline rate on unanswerable Qs / share of all Qs
 | MIN_SCORE | 150w answer / decline / LLM saved | 400w answer / decline / LLM saved |
 |---|---|---|
 | 0.50 | 93% / 100% / 3% | 95% / 100% / 3% |
-| 0.55 | 93% / 100% / 5% | 95% / 100% / 7% |
-| 0.60 | 93% / 100% / 6% | 95% / 100% / 9% |
+| 0.55 | 93% / 100% / 5% | 95% / 100% / 6% |
+| 0.60 | 93% / 100% / 6% | 95% / 100% / 8% |
 | 0.65 | 93% / 100% / 8% | 95% / 100% / 9% |
-| 0.70 | 93% / 100% / 20% | 95% / 100% / 19% |
-| 0.75 | 91% / 100% / 31% | 93% / 100% / 28% |
-| 0.80 | 75% / 100% / 47% | 70% / 100% / 47% |
+| 0.70 | 93% / 100% / 20% | 95% / 100% / 22% |
+| 0.75 | 91% / 100% / 31% | 93% / 100% / 34% |
+| 0.80 | 75% / 100% / 47% | 70% / 100% / 52% |
 
 ## Failures — chunk 150 words
 
