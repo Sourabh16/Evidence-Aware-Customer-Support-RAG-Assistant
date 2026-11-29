@@ -21,20 +21,20 @@
   "400": {
     "threshold": 0.7,
     "n_answerable": 44,
-    "n_unanswerable": 14,
+    "n_unanswerable": 20,
     "hit_at_5": 0.9318,
     "hit_at_1": 0.8409,
     "mrr": 0.8807,
     "answer_rate_answerable": 0.9545,
     "false_decline_rate": 0.0455,
     "decline_rate_unanswerable": 1.0,
-    "llm_calls_saved_rate": 0.1897,
+    "llm_calls_saved_rate": 0.2188,
     "citation_support_rate": 0.8333,
     "n_judged": 42,
-    "latency_p50_ms": 823.8,
-    "latency_p95_ms": 1468.9,
-    "latency_mean_ms": 801.7,
-    "retrieval_mean_ms": 25.5,
-    "generation_mean_ms": 957.8
+    "latency_p50_ms": 822.6,
+    "latency_p95_ms": 1414.4,
+    "latency_mean_ms": 772.3,
+    "retrieval_mean_ms": 28.6,
+    "generation_mean_ms": 952.0
   }
 }

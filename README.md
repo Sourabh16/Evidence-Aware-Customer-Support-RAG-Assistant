@@ -60,11 +60,8 @@ which checks every answer against only the passages it cites.
 | Citation support rate (answered Qs) | **87.8%** | 83.3% |
 | Answer rate on answerable Qs | 93.2% | 95.5% |
 | Decline rate on unanswerable Qs | 100% | 100% |
-| LLM calls saved by retrieval gate | 20.3% | 19.0%* |
-| Latency p50 / p95 (ms) | **730 / 1,231** | 824 / 1,469* |
-
-\* The 400-word run has 58 of 64 questions so far; the last 6 unanswerable ones are waiting on Groq's daily free-tier limit.
-All 44 answerable questions are done, so the retrieval, citation and answer-rate figures are final.
+| LLM calls saved by retrieval gate | 20.3% | 21.9% |
+| Latency p50 / p95 (ms) | **730 / 1,231** | 823 / 1,414 |
 
 **Choice: 150-word chunks and `MIN_SCORE` = 0.70** (the defaults in `rag/config.py`).
 - Retrieval is the same at both sizes. Smaller chunks give the model less unrelated text, so more answers
@@ -87,6 +84,19 @@ python -m scripts.build_index --size 400 --overlap 50   # the second index for t
 python -m eval.run_eval      # calls Groq; resumable if the free-tier limit stops it
 python -m eval.report        # no API calls; add --threshold 0.6 to simulate other values
 ```
+
+## Docker
+```bash
+docker build -t rag-assistant .
+docker run -p 8000:8000 --env-file .env rag-assistant   # the key is passed at runtime, never baked into the image
+```
+The image contains the embedding model and the prebuilt 150-word index (`index/chunk_150/`, committed to the repo),
+so it starts in a few seconds and needs internet only for the Groq calls.
+
+## CI/CD
+- **Every pull request** ([ci.yml](.github/workflows/ci.yml)): ruff, then pytest. The tests cover unit, API
+  (with a fake LLM) and retrieval regression on the real index: top-5 hit rate must stay at least 90%.
+  Then the Docker image is built and smoke-tested. No secrets are needed.
 
 ## Tests
 ```bash
