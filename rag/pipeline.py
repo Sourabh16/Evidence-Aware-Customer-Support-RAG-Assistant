@@ -25,6 +25,7 @@ Answer the user's question using ONLY the numbered passages provided.
 
 Rules:
 - Every sentence in your answer must end with a citation like [1] or [2][3], pointing to the passage(s) that support it.
+- Use only that plain bracket format for citations, e.g. [2]. No other citation styles.
 - Do not use any knowledge that is not in the passages. Do not guess.
 - If the passages do not contain the answer, reply with exactly: {NO_ANSWER}
 - Be concise: at most 5 sentences, or short numbered steps when describing a procedure."""
@@ -56,6 +57,20 @@ def build_user_prompt(question: str, hits: list[Hit]) -> str:
         f"[{i}] (from: {h.chunk.title})\n{h.chunk.text}" for i, h in enumerate(hits, start=1)
     )
     return f"Passages:\n\n{passages}\n\nQuestion: {question}"
+
+
+def normalize_citations(answer: str) -> str:
+    """Convert other citation styles to [n].
+
+    Some models (e.g. gpt-oss) emit their native style like 【2†L3-L4】, or group numbers like [1, 2].
+    """
+    answer = re.sub(r"【(\d+)[^】]*】", r"[\1]", answer)
+    answer = re.sub(
+        r"\[(\d+(?:\s*,\s*\d+)+)\]",
+        lambda m: "".join(f"[{n.strip()}]" for n in m.group(1).split(",")),
+        answer,
+    )
+    return answer
 
 
 def extract_citations(answer: str, num_passages: int) -> list[int]:
@@ -91,7 +106,7 @@ class RAGPipeline:
             return finish(Result("declined", DECLINE_MESSAGE, reason="low_retrieval_score"))
 
         gen_start = time.perf_counter()
-        raw = self.llm.complete(SYSTEM_PROMPT, build_user_prompt(question, hits)).strip()
+        raw = normalize_citations(self.llm.complete(SYSTEM_PROMPT, build_user_prompt(question, hits)).strip())
         generation_ms = round((time.perf_counter() - gen_start) * 1000, 1)
 
         # Evidence check 2: did the model say the passages don't answer it?

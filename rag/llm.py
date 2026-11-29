@@ -28,6 +28,9 @@ class GroqLLM:
         )
 
     def complete(self, system: str, user: str) -> str:
+        extra = {}
+        if "gpt-oss" in settings.llm_model:
+            extra["reasoning_effort"] = settings.llm_reasoning_effort
         response = self.client.chat.completions.create(
             model=settings.llm_model,
             messages=[
@@ -35,7 +38,8 @@ class GroqLLM:
                 {"role": "user", "content": user},
             ],
             temperature=0,  # deterministic, factual answers
-            max_tokens=600,
+            max_tokens=settings.llm_max_tokens,
+            **extra,
         )
         return response.choices[0].message.content or ""
 

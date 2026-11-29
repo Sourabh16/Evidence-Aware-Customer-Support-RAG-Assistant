@@ -13,7 +13,9 @@ class Settings(BaseSettings):
     # LLM (Groq exposes an OpenAI-compatible API, so the `openai` client works with it)
     groq_api_key: str = ""
     llm_base_url: str = "https://api.groq.com/openai/v1"
-    llm_model: str = "llama-3.3-70b-versatile"
+    llm_model: str = "openai/gpt-oss-120b"
+    llm_reasoning_effort: str = "low"  # only sent to reasoning models (gpt-oss); keeps latency low
+    llm_max_tokens: int = 1500  # reasoning tokens count toward this limit, so keep it generous
     llm_timeout_s: float = 30.0
 
     # Embeddings (runs locally, no API key needed)

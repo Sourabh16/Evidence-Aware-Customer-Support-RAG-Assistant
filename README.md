@@ -10,7 +10,7 @@ source links, and **declines** when the retrieved passages don't support an answ
 - **API:** FastAPI
 - **Embeddings:** `BAAI/bge-small-en-v1.5` via fastembed (runs locally on CPU)
 - **Vector search:** FAISS
-- **LLM:** Llama 3.3 70B on Groq (free tier), via the OpenAI-compatible API
+- **LLM:** `openai/gpt-oss-120b` on Groq (free tier), via the OpenAI-compatible API
 - **Knowledge base:** GitHub Docs — Authentication, Billing, Account & profile (209 articles)
 
 ## Quick start
