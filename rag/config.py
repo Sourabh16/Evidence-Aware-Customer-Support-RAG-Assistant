@@ -22,13 +22,15 @@ class Settings(BaseSettings):
     # Embeddings (runs locally, no API key needed)
     embed_model: str = "BAAI/bge-small-en-v1.5"
 
-    # Chunking (sizes are in words)
-    chunk_size: int = 400
-    chunk_overlap: int = 50
+    # Chunking (sizes are in words). 150 won the eval vs 400: better-grounded answers, lower latency.
+    chunk_size: int = 150
+    chunk_overlap: int = 25
 
     # Retrieval
     top_k: int = 5
-    min_score: float = 0.60  # evidence gate: decline if the best chunk scores below this
+    # Evidence gate: decline without calling the LLM if the best chunk scores below this.
+    # 0.70 skipped ~20% of LLM calls in the eval with no drop in answer rate (see eval/results/compare.md).
+    min_score: float = 0.70
 
     # Paths
     articles_path: Path = ROOT / "data" / "articles.jsonl"
