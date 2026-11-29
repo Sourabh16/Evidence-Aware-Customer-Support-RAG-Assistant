@@ -15,7 +15,8 @@ class Settings(BaseSettings):
     llm_base_url: str = "https://api.groq.com/openai/v1"
     llm_model: str = "openai/gpt-oss-120b"
     llm_reasoning_effort: str = "low"  # only sent to reasoning models (gpt-oss); keeps latency low
-    llm_max_tokens: int = 1500  # reasoning tokens count toward this limit, so keep it generous
+    llm_max_tokens: int = 800  # includes reasoning tokens; Groq also counts it toward the tokens-per-minute limit
+    judge_model: str = "qwen/qwen3.8-27b"  # evaluation only: a different model family grades the answers
     llm_timeout_s: float = 30.0
 
     # Embeddings (runs locally, no API key needed)

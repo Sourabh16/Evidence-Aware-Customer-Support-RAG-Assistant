@@ -17,22 +17,23 @@ class LLM(Protocol):
 
 
 class GroqLLM:
-    def __init__(self) -> None:
+    def __init__(self, model: str | None = None, max_retries: int = 2) -> None:
         if not settings.groq_api_key:
             raise RuntimeError("GROQ_API_KEY is not set. Add it to your .env file.")
+        self.model = model or settings.llm_model
         self.client = OpenAI(
             api_key=settings.groq_api_key,
             base_url=settings.llm_base_url,
             timeout=settings.llm_timeout_s,
-            max_retries=2,
+            max_retries=max_retries,
         )
 
     def complete(self, system: str, user: str) -> str:
         extra = {}
-        if "gpt-oss" in settings.llm_model:
+        if "gpt-oss" in self.model:
             extra["reasoning_effort"] = settings.llm_reasoning_effort
         response = self.client.chat.completions.create(
-            model=settings.llm_model,
+            model=self.model,
             messages=[
                 {"role": "system", "content": system},
                 {"role": "user", "content": user},

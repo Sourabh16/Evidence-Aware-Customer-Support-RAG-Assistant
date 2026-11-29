@@ -46,6 +46,7 @@ class Result:
     answer: str
     reason: str | None = None
     sources: list[Source] = field(default_factory=list)
+    hits: list[Hit] = field(default_factory=list, repr=False)  # all retrieved passages (used by evaluation)
     top_score: float = 0.0
     retrieval_ms: float = 0.0
     generation_ms: float = 0.0
@@ -96,6 +97,7 @@ class RAGPipeline:
         top_score = Retriever.best_score(hits)
 
         def finish(result: Result) -> Result:
+            result.hits = hits
             result.top_score = round(top_score, 4)
             result.retrieval_ms = round(retrieval_ms, 1)
             result.total_ms = round((time.perf_counter() - start) * 1000, 1)
