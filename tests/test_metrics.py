@@ -48,6 +48,7 @@ def test_summarize_counts():
     assert m["hit_at_1"] == round(1 / 3, 4)
     assert m["answer_rate_answerable"] == 1.0
     assert m["decline_rate_unanswerable"] == 1.0
+    assert m["llm_calls_saved_rate"] == round(1 / 5, 4)  # u1 stopped by the threshold
     assert m["n_judged"] == 3 and m["citation_support_rate"] == round(2 / 3, 4)
 
 

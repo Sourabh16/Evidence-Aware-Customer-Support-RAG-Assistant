@@ -58,6 +58,9 @@ def summarize(records: list[dict], threshold: float) -> dict:
     answered_ok = sum(1 for r in answerable if outcomes[r["id"]][0] == "answered")
     declined_unans = sum(1 for r in unanswerable if outcomes[r["id"]][0] == "declined")
 
+    # Questions stopped by the retrieval gate never reach the LLM: saved cost and latency.
+    gated = sum(1 for r in records if outcomes[r["id"]][1] == "low_retrieval_score")
+
     latencies = [outcomes[r["id"]][2] for r in records]
     gen_latencies = [r["generation_ms"] for r in records if outcomes[r["id"]][2] > r["retrieval_ms"]]
 
@@ -71,6 +74,7 @@ def summarize(records: list[dict], threshold: float) -> dict:
         "answer_rate_answerable": _rate(answered_ok, len(answerable)),
         "false_decline_rate": _rate(len(answerable) - answered_ok, len(answerable)),
         "decline_rate_unanswerable": _rate(declined_unans, len(unanswerable)),
+        "llm_calls_saved_rate": _rate(gated, len(records)),
         "citation_support_rate": _rate(supported, len(judged)),
         "n_judged": len(judged),
         "latency_p50_ms": round(percentile(latencies, 50), 1),

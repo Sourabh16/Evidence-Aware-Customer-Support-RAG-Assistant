@@ -52,7 +52,10 @@ def _retry_after_seconds(error: openai.RateLimitError) -> float:
     return 15.0
 
 
-def with_rate_limit_retry(fn, max_attempts: int = 8):
+DEFAULT_MAX_WAIT_S = 300.0  # longer waits usually mean the daily token limit; overridable with --max-wait
+
+
+def with_rate_limit_retry(fn, max_wait: float = DEFAULT_MAX_WAIT_S, max_attempts: int = 8):
     """Call fn(); on a rate-limit error wait as long as Groq asks, then try again.
     Waiting time is never included in measured latency because fn() re-measures on success."""
     for _ in range(max_attempts):
@@ -60,7 +63,7 @@ def with_rate_limit_retry(fn, max_attempts: int = 8):
             return fn()
         except openai.RateLimitError as e:
             wait = _retry_after_seconds(e)
-            if wait > 300:
+            if wait > max_wait:
                 raise DailyLimitReached(f"Groq asks to wait {wait / 60:.0f} min (daily limit). Re-run later to resume.")
             print(f"    rate limited, waiting {wait:.0f}s")
             time.sleep(wait + 1)
@@ -79,17 +82,18 @@ def parse_judge_reply(text: str) -> tuple[bool | None, str]:
     return bool(data.get("supported")), str(data.get("explanation", ""))
 
 
-def judge_citations(judge: GroqLLM, result) -> tuple[bool | None, str]:
+def judge_citations(judge: GroqLLM, result, max_wait: float) -> tuple[bool | None, str]:
     cited = {s.id for s in result.sources}
     passages = "\n\n".join(f"[{i}] {h.chunk.text}" for i, h in enumerate(result.hits, start=1) if i in cited)
     reply = with_rate_limit_retry(
-        lambda: judge.complete(JUDGE_SYSTEM, JUDGE_PROMPT.format(passages=passages, answer=result.answer))
+        lambda: judge.complete(JUDGE_SYSTEM, JUDGE_PROMPT.format(passages=passages, answer=result.answer)),
+        max_wait,
     )
     return parse_judge_reply(reply)
 
 
-def evaluate_question(q: dict, pipeline: RAGPipeline, judge: GroqLLM) -> dict:
-    result = with_rate_limit_retry(lambda: pipeline.answer(q["question"]))
+def evaluate_question(q: dict, pipeline: RAGPipeline, judge: GroqLLM, max_wait: float) -> dict:
+    result = with_rate_limit_retry(lambda: pipeline.answer(q["question"]), max_wait)
     record = {
         "id": q["id"],
         "question": q["question"],
@@ -108,11 +112,11 @@ def evaluate_question(q: dict, pipeline: RAGPipeline, judge: GroqLLM) -> dict:
         "judge_explanation": "",
     }
     if result.status == "answered":
-        record["judge_supported"], record["judge_explanation"] = judge_citations(judge, result)
+        record["judge_supported"], record["judge_explanation"] = judge_citations(judge, result, max_wait)
     return record
 
 
-def run(size: int, questions: list[dict], delay: float) -> None:
+def run(size: int, questions: list[dict], delay: float, max_wait: float) -> None:
     out_path = RESULTS / f"raw_chunk_{size}.jsonl"
     done = set()
     if out_path.exists():
@@ -131,7 +135,7 @@ def run(size: int, questions: list[dict], delay: float) -> None:
 
     with out_path.open("a", encoding="utf-8") as f:
         for i, q in enumerate(todo, start=1):
-            record = evaluate_question(q, pipeline, judge)
+            record = evaluate_question(q, pipeline, judge, max_wait)
             f.write(json.dumps(record, ensure_ascii=False) + "\n")
             f.flush()
             verdict = {True: "supported", False: "UNSUPPORTED", None: "-"}[record["judge_supported"]]
@@ -147,6 +151,7 @@ def main() -> None:
     parser.add_argument("--sizes", type=int, nargs="+", default=[150, 400])
     parser.add_argument("--limit", type=int, default=None, help="only the first N questions (for a quick try)")
     parser.add_argument("--delay", type=float, default=2.0, help="seconds to pause between questions")
+    parser.add_argument("--max-wait", type=float, default=DEFAULT_MAX_WAIT_S, help="longest rate-limit wait (s)")
     args = parser.parse_args()
 
     questions = [json.loads(line) for line in QUESTIONS.open()]
@@ -156,7 +161,7 @@ def main() -> None:
 
     try:
         for size in args.sizes:
-            run(size, questions, args.delay)
+            run(size, questions, args.delay, args.max_wait)
     except DailyLimitReached as e:
         print(f"\nStopped: {e}")
         return

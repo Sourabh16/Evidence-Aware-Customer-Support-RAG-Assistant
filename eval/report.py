@@ -23,6 +23,7 @@ ROWS = [
     ("Citation support rate (answered)", "citation_support_rate", "pct"),
     ("Answer rate on answerable Qs", "answer_rate_answerable", "pct"),
     ("Decline rate on unanswerable Qs", "decline_rate_unanswerable", "pct"),
+    ("LLM calls saved by retrieval gate", "llm_calls_saved_rate", "pct"),
     ("Latency p50 (ms)", "latency_p50_ms", "ms"),
     ("Latency p95 (ms)", "latency_p95_ms", "ms"),
     ("Mean retrieval time (ms)", "retrieval_mean_ms", "ms"),
@@ -61,6 +62,11 @@ def main() -> None:
         f"- Generator: `{settings.llm_model}` · Judge: `{settings.judge_model}` · Embeddings: `{settings.embed_model}`",
         f"- Retrieval threshold (MIN_SCORE): **{args.threshold:.2f}** · top-k: {settings.top_k}",
         "",
+    ]
+    counts = {s: len(recs) for s, recs in data.items()}
+    if len(set(counts.values())) > 1:
+        lines += [f"> ⚠️ Incomplete run — results per chunk size: {counts}. Re-run `python -m eval.run_eval`.", ""]
+    lines += [
         "| Metric | " + " | ".join(f"{s} words" for s in sizes) + " |",
         "|---|" + "---|" * len(sizes),
     ]
@@ -70,17 +76,20 @@ def main() -> None:
     lines += [
         "",
         "## Threshold sweep",
-        "Answer rate on answerable questions vs. decline rate on unanswerable questions, "
-        "for different MIN_SCORE values (simulated from the same run).",
+        "Answer rate on answerable Qs / decline rate on unanswerable Qs / share of all Qs "
+        "stopped before the LLM call, for different MIN_SCORE values (simulated from the same run).",
         "",
-        "| MIN_SCORE | " + " | ".join(f"{s}w answer / decline" for s in sizes) + " |",
+        "| MIN_SCORE | " + " | ".join(f"{s}w answer / decline / LLM saved" for s in sizes) + " |",
         "|---|" + "---|" * len(sizes),
     ]
     for t in SWEEP:
         cells = []
         for s in sizes:
             m = summarize(data[s], t)
-            cells.append(f"{m['answer_rate_answerable'] * 100:.0f}% / {m['decline_rate_unanswerable'] * 100:.0f}%")
+            cells.append(
+                f"{m['answer_rate_answerable'] * 100:.0f}% / {m['decline_rate_unanswerable'] * 100:.0f}%"
+                f" / {m['llm_calls_saved_rate'] * 100:.0f}%"
+            )
         lines.append(f"| {t:.2f} | " + " | ".join(cells) + " |")
 
     for s in sizes:
